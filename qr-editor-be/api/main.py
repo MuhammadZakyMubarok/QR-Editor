@@ -10,7 +10,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
@@ -70,6 +70,7 @@ def _serialize_layout(layout: dict) -> dict:
 
 
 @app.get("/")
+@app.get("/health")
 @app.get("/health")
 def health_check() -> dict:
     """Endpoint pengecekan status server dan ketersediaan font Serif sistem."""
@@ -277,7 +278,8 @@ if STATIC_DIR.exists():
 
     @app.get("/{full_path:path}")
     def serve_spa(full_path: str):
-        candidate = STATIC_DIR / full_path
-        if full_path and candidate.is_file():
+        base_dir = STATIC_DIR.resolve()
+        candidate = (STATIC_DIR / full_path).resolve()
+        if full_path and candidate.is_file() and candidate.is_relative_to(base_dir):
             return FileResponse(candidate)
         return FileResponse(STATIC_DIR / "index.html")
