@@ -6,14 +6,14 @@ const STORAGE_KEY = "qr_editor_api_base_url";
 
 function getInitialApiUrl(): string {
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  if (saved && saved.trim()) {
+  if (saved !== null) {
     return saved.trim();
   }
   const envUrl = import.meta.env.VITE_API_BASE_URL;
-  if (typeof envUrl === "string" && envUrl.trim()) {
+  if (typeof envUrl === "string") {
     return envUrl.trim();
   }
-  return "http://localhost:8000";
+  return "";
 }
 
 export function useApiHealth() {

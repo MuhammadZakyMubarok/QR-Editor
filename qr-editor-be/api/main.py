@@ -11,6 +11,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 from PIL import UnidentifiedImageError
 
 # Pastikan root proyek (MyDrive/QR-Editor) masuk ke sys.path agar paket `src` selalu ditemukan
@@ -267,3 +268,16 @@ async def edit_batch_qr(
             "X-Batch-Summary": summary_header,
         },
     )
+
+STATIC_DIR = PROJECT_ROOT / "static_dist"
+if STATIC_DIR.exists():
+    assets_dir = STATIC_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        candidate = STATIC_DIR / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(STATIC_DIR / "index.html")
