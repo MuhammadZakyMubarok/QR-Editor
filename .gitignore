@@ -1,0 +1,22 @@
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Node / Frontend (jika ada artefak lokal)
+qr-editor-fe/node_modules/
+qr-editor-fe/dist/
+
+# Environment & OS
+.env
+.env.local
+.DS_Store
+Thumbs.db
