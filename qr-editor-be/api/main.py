@@ -68,9 +68,6 @@ def _serialize_layout(layout: dict) -> dict:
         "auto_shrunk": layout["auto_shrunk"],
     }
 
-
-@app.get("/")
-@app.get("/health")
 @app.get("/health")
 def health_check() -> dict:
     """Endpoint pengecekan status server dan ketersediaan font Serif sistem."""
