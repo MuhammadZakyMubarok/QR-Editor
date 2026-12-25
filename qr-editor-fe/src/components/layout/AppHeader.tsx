@@ -1,131 +1,133 @@
-import React, { useEffect, useState } from "react";
-import { Layers, QrCode, RefreshCw, Server, ShieldCheck } from "lucide-react";
-import type {
-  ApiConnectionStatus,
-  EditorMode,
-  HealthResponse,
-} from "../../types/qr";
+import { useState } from "react";
 
-interface AppHeaderProps {
-  mode: EditorMode;
-  onModeChange: (mode: EditorMode) => void;
-  apiBaseUrl: string;
-  onSaveApiUrl: (url: string) => void;
-  status: ApiConnectionStatus;
-  health: HealthResponse | null;
-  healthError: string | null;
-  onRecheck: () => void;
+const TUTORIAL_URL = "https://youtu.be/opuuOncz3t8";
+
+export interface AppHeaderProps {
+  [key: string]: unknown;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({
-  mode,
-  onModeChange,
-  apiBaseUrl,
-  onSaveApiUrl,
-  status,
-  health,
-  healthError,
-  onRecheck,
-}) => {
-  const [draftUrl, setDraftUrl] = useState(apiBaseUrl);
+export function AppHeader(_props: AppHeaderProps) {
+  const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    setDraftUrl(apiBaseUrl);
-  }, [apiBaseUrl]);
-
-  const handleSubmitUrl = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (draftUrl.trim()) {
-      onSaveApiUrl(draftUrl);
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(TUTORIAL_URL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = TUTORIAL_URL;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
     }
   };
 
   return (
     <header className="app-header">
-      <div className="header-inner">
-        <div className="header-top">
-          <div className="brand-block">
-            <div className="brand-icon">
-              <QrCode size={26} />
+      <div className="app-header-inner">
+        <div className="header-top-row">
+          <div className="header-brand">
+            <div className="header-logo-box" aria-hidden="true">
+              <svg
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect width="5" height="5" x="3" y="3" rx="1" />
+                <rect width="5" height="5" x="16" y="3" rx="1" />
+                <rect width="5" height="5" x="3" y="16" rx="1" />
+                <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                <path d="M21 21v.01" />
+                <path d="M12 7v3a2 2 0 0 1-2 2H7" />
+                <path d="M3 12h.01" />
+                <path d="M12 3h.01" />
+                <path d="M12 16v.01" />
+                <path d="M16 12h1" />
+                <path d="M21 12v.01" />
+                <path d="M12 21v-1" />
+              </svg>
             </div>
+
             <div>
-              <h1 className="brand-title">QR Frame &amp; Label Editor</h1>
-              <p className="brand-subtitle">
-                Resolusi Asli Tanpa Resize • Bingkai &amp; Tipografi Serif Proporsional •{" "}
-                <span className="pill-inline">
-                  <ShieldCheck size={13} /> 100% Zero-Mutation QR
+              <h1 className="header-title">QR Frame &amp; Label Editor</h1>
+              <div className="header-subtitle-row">
+                <span className="header-subtitle">
+                  Resolusi Asli Tanpa Resize &bull; Bingkai &amp; Tipografi Serif Proporsional &bull;
                 </span>
-              </p>
+                <span className="header-badge-safe">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                    <path d="m9 12 2 2 4-4" />
+                  </svg>
+                  100% Zero-Mutation QR
+                </span>
+              </div>
             </div>
           </div>
-
-          <nav className="mode-tabs" aria-label="Mode Pemrosesan">
-            <button
-              type="button"
-              className={`mode-tab ${mode === "single" ? "active" : ""}`}
-              onClick={() => onModeChange("single")}
-            >
-              <QrCode size={16} />
-              <span>Mode Satuan</span>
-            </button>
-            <button
-              type="button"
-              className={`mode-tab ${mode === "batch" ? "active" : ""}`}
-              onClick={() => onModeChange("batch")}
-            >
-              <Layers size={16} />
-              <span>Mode Batch / ZIP</span>
-            </button>
-          </nav>
         </div>
 
-        <form className="api-bar" onSubmit={handleSubmitUrl}>
-          <div className="api-input-group">
-            <Server size={15} className="api-server-icon" />
-            <label htmlFor="api-url-input" className="api-label">
-              Backend API:
-            </label>
-            <input
-              id="api-url-input"
-              type="text"
-              value={draftUrl}
-              onChange={(e) => setDraftUrl(e.target.value)}
-              placeholder="http://localhost:8000 atau URL tunnel Colab"
-              className="api-url-input"
-            />
-            <button type="submit" className="btn btn-outline-light btn-sm">
-              Hubungkan
-            </button>
-            <button
-              type="button"
-              onClick={onRecheck}
-              className="btn btn-outline-light btn-sm"
-              title="Cek ulang koneksi server"
-            >
-              <RefreshCw size={14} className={status === "checking" ? "spin" : ""} />
-            </button>
-          </div>
+        <div className="header-divider" />
 
-          <div className="api-status-group">
-            <span className={`status-badge status-${status}`}>
-              <span className="status-dot" />
-              {status === "online" && "API Terhubung"}
-              {status === "checking" && "Memeriksa Koneksi..."}
-              {status === "offline" && "API Tidak Terjangkau"}
-            </span>
-            {status === "online" && health && (
-              <span className="font-badge">
-                Font: {health.serif_font_loaded ? "Bold Serif Aktif" : "Default PIL"}
-              </span>
-            )}
-            {status === "offline" && healthError && (
-              <span className="api-error-hint" title={healthError}>
-                Pastikan uvicorn / tunnel Colab aktif
-              </span>
-            )}
-          </div>
-        </form>
+        <div className="header-guide-bar">
+          <span className="header-guide-label">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="6 3 20 12 6 21 6 3" />
+            </svg>
+            Cara pemakaian :
+          </span>
+
+          <a
+            href={TUTORIAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="header-guide-link"
+          >
+            {TUTORIAL_URL}
+          </a>
+
+          <button
+            type="button"
+            onClick={handleCopyUrl}
+            className="header-copy-btn"
+            title="Salin tautan video tutorial"
+          >
+            {copied ? "Tersalin ✓" : "Salin"}
+          </button>
+        </div>
       </div>
     </header>
   );
-};
+}
+
+export default AppHeader;
